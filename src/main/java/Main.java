@@ -225,20 +225,32 @@ if (token.equals(">") || token.equals("1>")
             }
 else if (command.equals("jobs")) {
 
-    for (Job job : jobs) {
+    for (int i = 0; i < jobs.size(); i++) {
 
-        if (job.process.isAlive()) {
+    Job job = jobs.get(i);
 
-            System.out.printf(
-        "[%d]+ %-24s %s%n",
-        job.jobNumber,
-        "Running",
-        job.commandLine
-);
-        }
+    if (!job.process.isAlive()) {
+        continue;
     }
+
+    String marker = " ";
+
+    if (i == jobs.size() - 1) {
+        marker = "+";
+    } else if (i == jobs.size() - 2) {
+        marker = "-";
+    }
+
+    System.out.printf(
+            "[%d]%s %-24s %s%n",
+            job.jobNumber,
+            marker,
+            "Running",
+            job.commandLine
+    );
 }
-            else if (command.equals("echo")) {
+}
+            else if(command.equals("echo")) {
 
     if (stderrRedirectFile != null) {
         createEmptyFile(
