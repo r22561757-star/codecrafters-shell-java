@@ -26,7 +26,6 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         Scanner scanner = new Scanner(System.in);
-
         String currentDirectory = System.getProperty("user.dir");
 
         while (true) {
@@ -42,12 +41,10 @@ public class Main {
             String[] parts = input.split(" ");
             String command = parts[0];
 
-            // exit
             if (command.equals("exit")) {
                 break;
             }
 
-            // echo
             else if (command.equals("echo")) {
 
                 if (input.length() > 5) {
@@ -57,12 +54,10 @@ public class Main {
                 }
             }
 
-            // pwd
             else if (command.equals("pwd")) {
                 System.out.println(currentDirectory);
             }
 
-            // cd (absolute paths)
             else if (command.equals("cd")) {
 
                 if (parts.length < 2) {
@@ -70,7 +65,15 @@ public class Main {
                 }
 
                 String path = parts[1];
-                File dir = new File(path);
+                File dir;
+
+                if (path.startsWith("/")) {
+                    dir = new File(path);
+                } else {
+                    dir = new File(currentDirectory, path);
+                }
+
+                dir = dir.getCanonicalFile();
 
                 if (dir.exists() && dir.isDirectory()) {
                     currentDirectory = dir.getAbsolutePath();
@@ -81,7 +84,6 @@ public class Main {
                 }
             }
 
-            // type
             else if (command.equals("type")) {
 
                 if (parts.length < 2) {
@@ -110,7 +112,6 @@ public class Main {
                 }
             }
 
-            // external commands
             else {
 
                 String executable = findExecutable(command);
@@ -118,8 +119,6 @@ public class Main {
                 if (executable != null) {
 
                     ProcessBuilder pb = new ProcessBuilder(parts);
-
-                    // run command from current directory
                     pb.directory(new File(currentDirectory));
 
                     Process process = pb.start();
