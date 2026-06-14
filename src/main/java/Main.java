@@ -27,6 +27,8 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
+        String currentDirectory = System.getProperty("user.dir");
+
         while (true) {
 
             System.out.print("$ ");
@@ -47,6 +49,7 @@ public class Main {
 
             // echo
             else if (command.equals("echo")) {
+
                 if (input.length() > 5) {
                     System.out.println(input.substring(5));
                 } else {
@@ -56,7 +59,26 @@ public class Main {
 
             // pwd
             else if (command.equals("pwd")) {
-                System.out.println(System.getProperty("user.dir"));
+                System.out.println(currentDirectory);
+            }
+
+            // cd (absolute paths)
+            else if (command.equals("cd")) {
+
+                if (parts.length < 2) {
+                    continue;
+                }
+
+                String path = parts[1];
+                File dir = new File(path);
+
+                if (dir.exists() && dir.isDirectory()) {
+                    currentDirectory = dir.getAbsolutePath();
+                } else {
+                    System.out.println(
+                        "cd: " + path + ": No such file or directory"
+                    );
+                }
             }
 
             // type
@@ -71,9 +93,11 @@ public class Main {
                 if (target.equals("echo")
                         || target.equals("exit")
                         || target.equals("type")
-                        || target.equals("pwd")) {
+                        || target.equals("pwd")
+                        || target.equals("cd")) {
 
                     System.out.println(target + " is a shell builtin");
+
                 } else {
 
                     String executable = findExecutable(target);
@@ -94,6 +118,10 @@ public class Main {
                 if (executable != null) {
 
                     ProcessBuilder pb = new ProcessBuilder(parts);
+
+                    // run command from current directory
+                    pb.directory(new File(currentDirectory));
+
                     Process process = pb.start();
 
                     process.getInputStream().transferTo(System.out);
