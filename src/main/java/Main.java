@@ -25,7 +25,19 @@ public class Main {
 
         return null;
     }
+private static void createEmptyFile(
+        String filename,
+        String currentDirectory
+) throws Exception {
 
+    File file = new File(filename);
+
+    if (!file.isAbsolute()) {
+        file = new File(currentDirectory, filename);
+    }
+
+    Files.writeString(file.toPath(), "");
+}
     private static List<String> parseCommand(String input) {
 
         List<String> args = new ArrayList<>();
@@ -177,7 +189,14 @@ int redirectIndex = -1;
 
             else if (command.equals("echo")) {
 
-                StringBuilder output = new StringBuilder();
+    if (stderrRedirectFile != null) {
+        createEmptyFile(
+                stderrRedirectFile,
+                currentDirectory
+        );
+    }
+
+    StringBuilder output = new StringBuilder();
 
                 for (int i = 1; i < commandParts.size(); i++) {
 
@@ -206,6 +225,13 @@ int redirectIndex = -1;
             }
 
             else if (command.equals("pwd")) {
+
+    if (stderrRedirectFile != null) {
+        createEmptyFile(
+                stderrRedirectFile,
+                currentDirectory
+        );
+    }
 
                if (stdoutRedirectFile != null) {
     File file = new File(stdoutRedirectFile);
@@ -266,7 +292,14 @@ int redirectIndex = -1;
                 }
             }
 
-            else if (command.equals("type")) {
+       else if (command.equals("type")) {
+
+    if (stderrRedirectFile != null) {
+        createEmptyFile(
+                stderrRedirectFile,
+                currentDirectory
+        );
+    }
 
                 if (commandParts.size() < 2) {
                     continue;
