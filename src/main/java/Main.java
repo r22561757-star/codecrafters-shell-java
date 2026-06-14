@@ -36,7 +36,16 @@ private static void reapFinishedJobs() {
 private static final List<Job> jobs =
         new ArrayList<>();
 
-private static int nextJobNumber = 1;
+private static int getNextJobNumber() {
+    int jobId = 1;
+    while (true) {
+        final int tempId = jobId;
+        if (jobs.stream().noneMatch(j -> j.jobNumber == tempId)) {
+            return jobId;
+        }
+        jobId++;
+    }
+}
 
     private static String findExecutable(String command) {
         String pathEnv = System.getenv("PATH");
@@ -532,20 +541,9 @@ if (runInBackground) {
     String commandLine =
             String.join(" ", commandParts);
 
-    jobs.add(
-            new Job(
-                    nextJobNumber,
-                    process,
-                    commandLine
-            )
-    );
-
-    System.out.println(
-            "[" + nextJobNumber + "] "
-                    + process.pid()
-    );
-
-    nextJobNumber++;
+    int jobId = getNextJobNumber();
+jobs.add(new Job(jobId, process, commandLine));
+System.out.println("[" + jobId + "] " + process.pid());
 
 } else {
     process.waitFor();
