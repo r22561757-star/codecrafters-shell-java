@@ -21,6 +21,18 @@ public class Main {
         this.commandLine = commandLine;
     }
 }
+
+private static void reapFinishedJobs() {
+    List<Job> completedJobs = new ArrayList<>();
+    for (Job job : jobs) {
+        if (!job.process.isAlive()) {
+            System.out.printf("[%d]+  Done\t\t\t %s%n",
+                job.jobNumber, job.commandLine);
+            completedJobs.add(job);
+        }
+    }
+    jobs.removeAll(completedJobs);
+}
 private static final List<Job> jobs =
         new ArrayList<>();
 
@@ -144,7 +156,7 @@ private static void createEmptyFile(
                         .getCanonicalPath();
 
         while (true) {
-
+reapFinishedJobs();
             System.out.print("$ ");
 
             String input = scanner.nextLine();
