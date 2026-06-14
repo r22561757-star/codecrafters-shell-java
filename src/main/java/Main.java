@@ -139,18 +139,24 @@ private static void createEmptyFile(
 
             String stdoutRedirectFile = null;
 String stderrRedirectFile = null;
+boolean appendStdout = false;
 
 int redirectIndex = -1;
            for (int i = 0; i < parts.size(); i++) {
 
     String token = parts.get(i);
 
-    if (token.equals(">") || token.equals("1>")) {
+if (token.equals(">") || token.equals("1>")
+        || token.equals(">>")
+        || token.equals("1>>")){
 
         redirectIndex = i;
 
         if (i + 1 < parts.size()) {
             stdoutRedirectFile = parts.get(i + 1);
+            appendStdout =
+        token.equals(">>")
+        || token.equals("1>>");
         }
 
         break;
@@ -214,11 +220,19 @@ int redirectIndex = -1;
         file = new File(currentDirectory, stdoutRedirectFile);
     }
 
-                    Files.writeString(
-                            file.toPath(),
-                            output + System.lineSeparator()
-                    );
-
+                   if (appendStdout) {
+    Files.writeString(
+            file.toPath(),
+            output + System.lineSeparator(),
+            java.nio.file.StandardOpenOption.CREATE,
+            java.nio.file.StandardOpenOption.APPEND
+    );
+} else {
+    Files.writeString(
+            file.toPath(),
+            output + System.lineSeparator()
+    );
+}
                 } else {
                     System.out.println(output);
                 }
@@ -239,11 +253,19 @@ int redirectIndex = -1;
     if (!file.isAbsolute()) {
         file = new File(currentDirectory, stdoutRedirectFile);
     }
-
-                    Files.writeString(
-                            file.toPath(),
-                            currentDirectory + System.lineSeparator()
-                    );
+if (appendStdout) {
+    Files.writeString(
+            file.toPath(),
+            currentDirectory + System.lineSeparator(),
+            java.nio.file.StandardOpenOption.CREATE,
+            java.nio.file.StandardOpenOption.APPEND
+    );
+} else {
+    Files.writeString(
+            file.toPath(),
+            currentDirectory + System.lineSeparator()
+    );
+}
 
                 } else {
                     System.out.println(currentDirectory);
@@ -334,11 +356,19 @@ int redirectIndex = -1;
     if (!file.isAbsolute()) {
         file = new File(currentDirectory, stdoutRedirectFile);
     }
-
-                    Files.writeString(
-                            file.toPath(),
-                            result + System.lineSeparator()
-                    );
+if (appendStdout) {
+    Files.writeString(
+            file.toPath(),
+            result + System.lineSeparator(),
+            java.nio.file.StandardOpenOption.CREATE,
+            java.nio.file.StandardOpenOption.APPEND
+    );
+} else {
+    Files.writeString(
+            file.toPath(),
+            result + System.lineSeparator()
+    );
+}
 
                 } else {
                     System.out.println(result);
@@ -380,7 +410,13 @@ pb.environment().put(
         );
     }
 
-    pb.redirectOutput(file);
+    if (appendStdout) {
+        pb.redirectOutput(
+                ProcessBuilder.Redirect.appendTo(file)
+        );
+    } else {
+        pb.redirectOutput(file);
+    }
 }
 
 if (stderrRedirectFile != null) {
