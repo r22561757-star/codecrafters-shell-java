@@ -225,30 +225,45 @@ if (token.equals(">") || token.equals("1>")
             }
 else if (command.equals("jobs")) {
 
+    List<Job> completedJobs = new ArrayList<>();
+
     for (int i = 0; i < jobs.size(); i++) {
 
-    Job job = jobs.get(i);
+        Job job = jobs.get(i);
 
-    if (!job.process.isAlive()) {
-        continue;
+        String marker = " ";
+
+        if (i == jobs.size() - 1) {
+            marker = "+";
+        } else if (i == jobs.size() - 2) {
+            marker = "-";
+        }
+
+        if (job.process.isAlive()) {
+
+            System.out.printf(
+                    "[%d]%s %-24s %s &%n",
+                    job.jobNumber,
+                    marker,
+                    "Running",
+                    job.commandLine
+            );
+
+        } else {
+
+            System.out.printf(
+                    "[%d]%s %-24s %s%n",
+                    job.jobNumber,
+                    marker,
+                    "Done",
+                    job.commandLine
+            );
+
+            completedJobs.add(job);
+        }
     }
 
-    String marker = " ";
-
-    if (i == jobs.size() - 1) {
-        marker = "+";
-    } else if (i == jobs.size() - 2) {
-        marker = "-";
-    }
-
-    System.out.printf(
-            "[%d]%s %-24s %s%n",
-            job.jobNumber,
-            marker,
-            "Running",
-            job.commandLine
-    );
-}
+    jobs.removeAll(completedJobs);
 }
             else if(command.equals("echo")) {
 
