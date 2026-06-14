@@ -174,7 +174,15 @@ reapFinishedJobs();
                 continue;
             }
 
-            List<String> parts = parseCommand(input);
+            
+List<String> parts = parseCommand(input);
+
+boolean runInBackground = false;
+
+if (parts.size() > 0 && parts.get(parts.size() - 1).equals("&")) {
+    runInBackground = true;
+    parts.remove(parts.size() - 1);
+}
 
 if (input.contains("|")) {
     try {
