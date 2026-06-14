@@ -1,4 +1,6 @@
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -23,6 +25,37 @@ public class Main {
         return null;
     }
 
+    // Parser for single quotes
+    private static List<String> parseCommand(String input) {
+        List<String> args = new ArrayList<>();
+
+        StringBuilder current = new StringBuilder();
+        boolean inSingleQuotes = false;
+
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+
+            if (c == '\'') {
+                inSingleQuotes = !inSingleQuotes;
+            } else if (Character.isWhitespace(c) && !inSingleQuotes) {
+
+                if (current.length() > 0) {
+                    args.add(current.toString());
+                    current.setLength(0);
+                }
+
+            } else {
+                current.append(c);
+            }
+        }
+
+        if (current.length() > 0) {
+            args.add(current.toString());
+        }
+
+        return args;
+    }
+
     public static void main(String[] args) throws Exception {
 
         Scanner scanner = new Scanner(System.in);
@@ -41,8 +74,13 @@ public class Main {
                 continue;
             }
 
-            String[] parts = input.split(" ");
-            String command = parts[0];
+            List<String> parts = parseCommand(input);
+
+            if (parts.isEmpty()) {
+                continue;
+            }
+
+            String command = parts.get(0);
 
             // exit
             if (command.equals("exit")) {
@@ -52,11 +90,16 @@ public class Main {
             // echo
             else if (command.equals("echo")) {
 
-                if (input.length() > 5) {
-                    System.out.println(input.substring(5));
-                } else {
-                    System.out.println();
+                StringBuilder output = new StringBuilder();
+
+                for (int i = 1; i < parts.size(); i++) {
+                    if (i > 1) {
+                        output.append(" ");
+                    }
+                    output.append(parts.get(i));
                 }
+
+                System.out.println(output);
             }
 
             // pwd
@@ -67,13 +110,12 @@ public class Main {
             // cd
             else if (command.equals("cd")) {
 
-                if (parts.length < 2) {
+                if (parts.size() < 2) {
                     continue;
                 }
 
-                String path = parts[1];
+                String path = parts.get(1);
 
-                // Handle home directory
                 if (path.equals("~")) {
                     path = System.getenv("HOME");
                 }
@@ -94,13 +136,13 @@ public class Main {
                         currentDirectory = dir.getAbsolutePath();
                     } else {
                         System.out.println(
-                                "cd: " + parts[1] + ": No such file or directory"
+                                "cd: " + parts.get(1) + ": No such file or directory"
                         );
                     }
 
                 } catch (Exception e) {
                     System.out.println(
-                            "cd: " + parts[1] + ": No such file or directory"
+                            "cd: " + parts.get(1) + ": No such file or directory"
                     );
                 }
             }
@@ -108,11 +150,11 @@ public class Main {
             // type
             else if (command.equals("type")) {
 
-                if (parts.length < 2) {
+                if (parts.size() < 2) {
                     continue;
                 }
 
-                String target = parts[1];
+                String target = parts.get(1);
 
                 if (target.equals("echo")
                         || target.equals("exit")
@@ -140,8 +182,7 @@ public class Main {
 
                 if (executable != null) {
 
-                    ProcessBuilder pb =
-                            new ProcessBuilder(parts);
+                    ProcessBuilder pb = new ProcessBuilder(parts);
 
                     pb.directory(new File(currentDirectory));
 
