@@ -138,6 +138,12 @@ private static void createEmptyFile(
             if (parts.isEmpty()) {
                 continue;
             }
+            boolean runInBackground = false;
+
+if (parts.get(parts.size() - 1).equals("&")) {
+    runInBackground = true;
+    parts.remove(parts.size() - 1);
+}
 
             String stdoutRedirectFile = null;
 String stderrRedirectFile = null;
@@ -449,17 +455,24 @@ if (stderrRedirectFile != null) {
 
                     Process process = pb.start();
 
-                   if (stdoutRedirectFile == null) {
-    process.getInputStream()
-            .transferTo(System.out);
+                   if (!runInBackground) {
+
+    if (stdoutRedirectFile == null) {
+        process.getInputStream()
+                .transferTo(System.out);
+    }
+
+    if (stderrRedirectFile == null) {
+        process.getErrorStream()
+                .transferTo(System.err);
+    }
 }
 
-if (stderrRedirectFile == null) {
-    process.getErrorStream()
-            .transferTo(System.err);
+                if (runInBackground) {
+    System.out.println("[1] " + process.pid());
+} else {
+    process.waitFor();
 }
-
-                    process.waitFor();
 
                 } else {
 
