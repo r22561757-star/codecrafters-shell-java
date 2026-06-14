@@ -28,7 +28,6 @@ public class Main {
     private static List<String> parseCommand(String input) {
 
         List<String> args = new ArrayList<>();
-
         StringBuilder current = new StringBuilder();
 
         boolean inSingleQuotes = false;
@@ -38,6 +37,29 @@ public class Main {
 
             char c = input.charAt(i);
 
+            // Backslash inside double quotes
+            if (c == '\\' && inDoubleQuotes) {
+
+                if (i + 1 < input.length()) {
+
+                    char next = input.charAt(i + 1);
+
+                    if (next == '"' || next == '\\') {
+                        current.append(next);
+                        i++;
+                    } else {
+                        current.append('\\');
+                        current.append(next);
+                        i++;
+                    }
+                } else {
+                    current.append('\\');
+                }
+
+                continue;
+            }
+
+            // Backslash outside quotes
             if (c == '\\' && !inSingleQuotes && !inDoubleQuotes) {
 
                 if (i + 1 < input.length()) {
@@ -156,13 +178,15 @@ public class Main {
                         currentDirectory = dir.getAbsolutePath();
                     } else {
                         System.out.println(
-                                "cd: " + parts.get(1) + ": No such file or directory"
+                                "cd: " + parts.get(1)
+                                        + ": No such file or directory"
                         );
                     }
 
                 } catch (Exception e) {
                     System.out.println(
-                            "cd: " + parts.get(1) + ": No such file or directory"
+                            "cd: " + parts.get(1)
+                                    + ": No such file or directory"
                     );
                 }
             }
