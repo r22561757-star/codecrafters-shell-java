@@ -26,7 +26,10 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         Scanner scanner = new Scanner(System.in);
-        String currentDirectory = System.getProperty("user.dir");
+
+        String currentDirectory =
+                new File(System.getProperty("user.dir"))
+                        .getCanonicalPath();
 
         while (true) {
 
@@ -41,10 +44,12 @@ public class Main {
             String[] parts = input.split(" ");
             String command = parts[0];
 
+            // exit
             if (command.equals("exit")) {
                 break;
             }
 
+            // echo
             else if (command.equals("echo")) {
 
                 if (input.length() > 5) {
@@ -54,10 +59,12 @@ public class Main {
                 }
             }
 
+            // pwd
             else if (command.equals("pwd")) {
                 System.out.println(currentDirectory);
             }
 
+            // cd
             else if (command.equals("cd")) {
 
                 if (parts.length < 2) {
@@ -65,25 +72,40 @@ public class Main {
                 }
 
                 String path = parts[1];
+
+                // Handle home directory
+                if (path.equals("~")) {
+                    path = System.getenv("HOME");
+                }
+
                 File dir;
 
-                if (path.startsWith("/")) {
+                if (new File(path).isAbsolute()) {
                     dir = new File(path);
                 } else {
                     dir = new File(currentDirectory, path);
                 }
 
-                dir = dir.getCanonicalFile();
+                try {
 
-                if (dir.exists() && dir.isDirectory()) {
-                    currentDirectory = dir.getAbsolutePath();
-                } else {
+                    dir = dir.getCanonicalFile();
+
+                    if (dir.exists() && dir.isDirectory()) {
+                        currentDirectory = dir.getAbsolutePath();
+                    } else {
+                        System.out.println(
+                                "cd: " + parts[1] + ": No such file or directory"
+                        );
+                    }
+
+                } catch (Exception e) {
                     System.out.println(
-                        "cd: " + path + ": No such file or directory"
+                            "cd: " + parts[1] + ": No such file or directory"
                     );
                 }
             }
 
+            // type
             else if (command.equals("type")) {
 
                 if (parts.length < 2) {
@@ -99,7 +121,6 @@ public class Main {
                         || target.equals("cd")) {
 
                     System.out.println(target + " is a shell builtin");
-
                 } else {
 
                     String executable = findExecutable(target);
@@ -112,19 +133,25 @@ public class Main {
                 }
             }
 
+            // external program
             else {
 
                 String executable = findExecutable(command);
 
                 if (executable != null) {
 
-                    ProcessBuilder pb = new ProcessBuilder(parts);
+                    ProcessBuilder pb =
+                            new ProcessBuilder(parts);
+
                     pb.directory(new File(currentDirectory));
 
                     Process process = pb.start();
 
-                    process.getInputStream().transferTo(System.out);
-                    process.getErrorStream().transferTo(System.err);
+                    process.getInputStream()
+                            .transferTo(System.out);
+
+                    process.getErrorStream()
+                            .transferTo(System.err);
 
                     process.waitFor();
 
