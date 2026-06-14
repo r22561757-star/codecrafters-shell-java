@@ -45,6 +45,8 @@ private static void createEmptyFile(
 
         boolean inSingleQuotes = false;
         boolean inDoubleQuotes = false;
+ 
+        
 
         for (int i = 0; i < input.length(); i++) {
 
@@ -139,7 +141,9 @@ private static void createEmptyFile(
 
             String stdoutRedirectFile = null;
 String stderrRedirectFile = null;
+
 boolean appendStdout = false;
+boolean appendStderr = false;
 
 int redirectIndex = -1;
            for (int i = 0; i < parts.size(); i++) {
@@ -162,16 +166,17 @@ if (token.equals(">") || token.equals("1>")
         break;
     }
 
-    if (token.equals("2>")) {
+   if (token.equals("2>") || token.equals("2>>")) {
 
-        redirectIndex = i;
+    redirectIndex = i;
 
-        if (i + 1 < parts.size()) {
-            stderrRedirectFile = parts.get(i + 1);
-        }
-
-        break;
+    if (i + 1 < parts.size()) {
+        stderrRedirectFile = parts.get(i + 1);
+        appendStderr = token.equals("2>>");
     }
+
+    break;
+}
 }
 
             List<String> commandParts;
@@ -430,7 +435,13 @@ if (stderrRedirectFile != null) {
         );
     }
 
-    pb.redirectError(file);
+    if (appendStderr) {
+        pb.redirectError(
+                ProcessBuilder.Redirect.appendTo(file)
+        );
+    } else {
+        pb.redirectError(file);
+    }
 }
 
                     Process process = pb.start();
