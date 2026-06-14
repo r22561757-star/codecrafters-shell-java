@@ -197,7 +197,9 @@ if (token.equals(">") || token.equals("1>")
             if (command.equals("exit")) {
                 break;
             }
-
+else if (command.equals("jobs")) {
+    
+}
             else if (command.equals("echo")) {
 
     if (stderrRedirectFile != null) {
@@ -337,10 +339,11 @@ if (appendStdout) {
                 String result;
 
                 if (target.equals("echo")
-                        || target.equals("exit")
-                        || target.equals("type")
-                        || target.equals("pwd")
-                        || target.equals("cd")) {
+        || target.equals("exit")
+        || target.equals("type")
+        || target.equals("pwd")
+        || target.equals("cd")
+        || target.equals("jobs")) {
 
                     result = target + " is a shell builtin";
 
