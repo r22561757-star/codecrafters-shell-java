@@ -405,6 +405,7 @@ for (int i = 1; i < commandParts.size(); i++) {
 
 ProcessBuilder pb =
         new ProcessBuilder(processArgs);
+        pb.inheritIO();
 
 pb.environment().put(
         "PATH",
@@ -455,19 +456,7 @@ if (stderrRedirectFile != null) {
 
                     Process process = pb.start();
 
-                   if (!runInBackground) {
-
-    if (stdoutRedirectFile == null) {
-        process.getInputStream()
-                .transferTo(System.out);
-    }
-
-    if (stderrRedirectFile == null) {
-        process.getErrorStream()
-                .transferTo(System.err);
-    }
-}
-
+                  
                 if (runInBackground) {
     System.out.println("[1] " + process.pid());
 } else {
