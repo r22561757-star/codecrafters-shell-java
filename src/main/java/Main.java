@@ -25,28 +25,42 @@ public class Main {
         return null;
     }
 
-    // Parser for single quotes
     private static List<String> parseCommand(String input) {
+
         List<String> args = new ArrayList<>();
 
         StringBuilder current = new StringBuilder();
+
         boolean inSingleQuotes = false;
+        boolean inDoubleQuotes = false;
 
         for (int i = 0; i < input.length(); i++) {
+
             char c = input.charAt(i);
 
-            if (c == '\'') {
+            if (c == '\'' && !inDoubleQuotes) {
                 inSingleQuotes = !inSingleQuotes;
-            } else if (Character.isWhitespace(c) && !inSingleQuotes) {
+                continue;
+            }
+
+            if (c == '"' && !inSingleQuotes) {
+                inDoubleQuotes = !inDoubleQuotes;
+                continue;
+            }
+
+            if (Character.isWhitespace(c)
+                    && !inSingleQuotes
+                    && !inDoubleQuotes) {
 
                 if (current.length() > 0) {
                     args.add(current.toString());
                     current.setLength(0);
                 }
 
-            } else {
-                current.append(c);
+                continue;
             }
+
+            current.append(c);
         }
 
         if (current.length() > 0) {
@@ -82,12 +96,10 @@ public class Main {
 
             String command = parts.get(0);
 
-            // exit
             if (command.equals("exit")) {
                 break;
             }
 
-            // echo
             else if (command.equals("echo")) {
 
                 StringBuilder output = new StringBuilder();
@@ -102,12 +114,10 @@ public class Main {
                 System.out.println(output);
             }
 
-            // pwd
             else if (command.equals("pwd")) {
                 System.out.println(currentDirectory);
             }
 
-            // cd
             else if (command.equals("cd")) {
 
                 if (parts.size() < 2) {
@@ -147,7 +157,6 @@ public class Main {
                 }
             }
 
-            // type
             else if (command.equals("type")) {
 
                 if (parts.size() < 2) {
@@ -175,7 +184,6 @@ public class Main {
                 }
             }
 
-            // external program
             else {
 
                 String executable = findExecutable(command);
@@ -188,11 +196,8 @@ public class Main {
 
                     Process process = pb.start();
 
-                    process.getInputStream()
-                            .transferTo(System.out);
-
-                    process.getErrorStream()
-                            .transferTo(System.err);
+                    process.getInputStream().transferTo(System.out);
+                    process.getErrorStream().transferTo(System.err);
 
                     process.waitFor();
 
