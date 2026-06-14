@@ -309,14 +309,20 @@ public class Main {
                 if (executable != null) {
 
                     List<String> processArgs = new ArrayList<>();
-                    processArgs.add(executable);
 
-                    for (int i = 1; i < commandParts.size(); i++) {
-                        processArgs.add(commandParts.get(i));
-                    }
+processArgs.add(command);
 
-                    ProcessBuilder pb =
-                            new ProcessBuilder(processArgs);
+for (int i = 1; i < commandParts.size(); i++) {
+    processArgs.add(commandParts.get(i));
+}
+
+ProcessBuilder pb =
+        new ProcessBuilder(processArgs);
+
+pb.environment().put(
+        "PATH",
+        System.getenv("PATH")
+);
 
                     pb.directory(new File(currentDirectory));
 
