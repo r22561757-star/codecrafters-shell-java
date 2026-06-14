@@ -5,6 +5,26 @@ import java.util.List;
 import java.util.Scanner;
 
 public class Main {
+    private static class Job {
+
+    int jobNumber;
+    Process process;
+    String commandLine;
+
+    Job(
+            int jobNumber,
+            Process process,
+            String commandLine
+    ) {
+        this.jobNumber = jobNumber;
+        this.process = process;
+        this.commandLine = commandLine;
+    }
+}
+private static final List<Job> jobs =
+        new ArrayList<>();
+
+private static int nextJobNumber = 1;
 
     private static String findExecutable(String command) {
         String pathEnv = System.getenv("PATH");
@@ -204,7 +224,19 @@ if (token.equals(">") || token.equals("1>")
                 break;
             }
 else if (command.equals("jobs")) {
-    
+
+    for (Job job : jobs) {
+
+        if (job.process.isAlive()) {
+
+            System.out.printf(
+        "[%d]+ %-24s %s%n",
+        job.jobNumber,
+        "Running",
+        job.commandLine
+);
+        }
+    }
 }
             else if (command.equals("echo")) {
 
@@ -456,9 +488,26 @@ if (stderrRedirectFile != null) {
 
                     Process process = pb.start();
 
-                  
-                if (runInBackground) {
-    System.out.println("[1] " + process.pid());
+if (runInBackground) {
+
+    String commandLine =
+            String.join(" ", commandParts);
+
+    jobs.add(
+            new Job(
+                    nextJobNumber,
+                    process,
+                    commandLine
+            )
+    );
+
+    System.out.println(
+            "[" + nextJobNumber + "] "
+                    + process.pid()
+    );
+
+    nextJobNumber++;
+
 } else {
     process.waitFor();
 }
