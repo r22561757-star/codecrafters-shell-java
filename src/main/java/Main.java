@@ -176,14 +176,17 @@ reapFinishedJobs();
 
             List<String> parts = parseCommand(input);
 
-            if (parts.isEmpty()) {
-                continue;
-            }
-            boolean runInBackground = false;
-
-if (parts.get(parts.size() - 1).equals("&")) {
-    runInBackground = true;
-    parts.remove(parts.size() - 1);
+if (input.contains("|")) {
+    try {
+        ProcessBuilder pb = new ProcessBuilder("sh", "-c", input);
+        pb.inheritIO();
+        pb.directory(new File(currentDirectory));
+        Process p = pb.start();
+        p.waitFor();
+    } catch (Exception e) {
+        System.out.println("Pipeline error: " + e.getMessage());
+    }
+    continue;
 }
 
             String stdoutRedirectFile = null;
