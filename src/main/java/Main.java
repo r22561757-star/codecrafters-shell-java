@@ -125,23 +125,36 @@ public class Main {
                 continue;
             }
 
-            String redirectFile = null;
-            int redirectIndex = -1;
+            String stdoutRedirectFile = null;
+String stderrRedirectFile = null;
 
-            for (int i = 0; i < parts.size(); i++) {
+int redirectIndex = -1;
+           for (int i = 0; i < parts.size(); i++) {
 
-                if (parts.get(i).equals(">") ||
-                        parts.get(i).equals("1>")) {
+    String token = parts.get(i);
 
-                    redirectIndex = i;
+    if (token.equals(">") || token.equals("1>")) {
 
-                    if (i + 1 < parts.size()) {
-                        redirectFile = parts.get(i + 1);
-                    }
+        redirectIndex = i;
 
-                    break;
-                }
-            }
+        if (i + 1 < parts.size()) {
+            stdoutRedirectFile = parts.get(i + 1);
+        }
+
+        break;
+    }
+
+    if (token.equals("2>")) {
+
+        redirectIndex = i;
+
+        if (i + 1 < parts.size()) {
+            stderrRedirectFile = parts.get(i + 1);
+        }
+
+        break;
+    }
+}
 
             List<String> commandParts;
 
@@ -175,13 +188,12 @@ public class Main {
                     output.append(commandParts.get(i));
                 }
 
-                if (redirectFile != null) {
+               if (stdoutRedirectFile != null) {
+    File file = new File(stdoutRedirectFile);
 
-                    File file = new File(redirectFile);
-
-                    if (!file.isAbsolute()) {
-                        file = new File(currentDirectory, redirectFile);
-                    }
+    if (!file.isAbsolute()) {
+        file = new File(currentDirectory, stdoutRedirectFile);
+    }
 
                     Files.writeString(
                             file.toPath(),
@@ -195,13 +207,12 @@ public class Main {
 
             else if (command.equals("pwd")) {
 
-                if (redirectFile != null) {
+               if (stdoutRedirectFile != null) {
+    File file = new File(stdoutRedirectFile);
 
-                    File file = new File(redirectFile);
-
-                    if (!file.isAbsolute()) {
-                        file = new File(currentDirectory, redirectFile);
-                    }
+    if (!file.isAbsolute()) {
+        file = new File(currentDirectory, stdoutRedirectFile);
+    }
 
                     Files.writeString(
                             file.toPath(),
@@ -284,13 +295,12 @@ public class Main {
                     }
                 }
 
-                if (redirectFile != null) {
+               if (stdoutRedirectFile != null) {
+    File file = new File(stdoutRedirectFile);
 
-                    File file = new File(redirectFile);
-
-                    if (!file.isAbsolute()) {
-                        file = new File(currentDirectory, redirectFile);
-                    }
+    if (!file.isAbsolute()) {
+        file = new File(currentDirectory, stdoutRedirectFile);
+    }
 
                     Files.writeString(
                             file.toPath(),
@@ -326,29 +336,45 @@ pb.environment().put(
 
                     pb.directory(new File(currentDirectory));
 
-                    if (redirectFile != null) {
+                    if (stdoutRedirectFile != null) {
 
-                        File file = new File(redirectFile);
+    File file = new File(stdoutRedirectFile);
 
-                        if (!file.isAbsolute()) {
-                            file = new File(
-                                    currentDirectory,
-                                    redirectFile
-                            );
-                        }
+    if (!file.isAbsolute()) {
+        file = new File(
+                currentDirectory,
+                stdoutRedirectFile
+        );
+    }
 
-                        pb.redirectOutput(file);
-                    }
+    pb.redirectOutput(file);
+}
+
+if (stderrRedirectFile != null) {
+
+    File file = new File(stderrRedirectFile);
+
+    if (!file.isAbsolute()) {
+        file = new File(
+                currentDirectory,
+                stderrRedirectFile
+        );
+    }
+
+    pb.redirectError(file);
+}
 
                     Process process = pb.start();
 
-                    if (redirectFile == null) {
-                        process.getInputStream()
-                                .transferTo(System.out);
-                    }
+                   if (stdoutRedirectFile == null) {
+    process.getInputStream()
+            .transferTo(System.out);
+}
 
-                    process.getErrorStream()
-                            .transferTo(System.err);
+if (stderrRedirectFile == null) {
+    process.getErrorStream()
+            .transferTo(System.err);
+}
 
                     process.waitFor();
 
